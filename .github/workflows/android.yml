@@ -43,20 +43,35 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:dependencies --configuration debugRuntimeClasspath > "$RUNNER_TEMP/fritz-dependencies.txt"
-          if grep -E 'com\.google\.firebase:' "$RUNNER_TEMP/fritz-dependencies.txt"; then
-            echo 'Unexpected Firebase runtime dependency' >&2
-            exit 1
-          fi
+          # Encoders are serialization helpers used by other Android libraries.
+          # Keep the allowlist narrow; all other Firebase artifacts remain forbidden.
+          python3 - <<'PYCODE'
+          import os, re
+          from pathlib import Path
+          report = (Path(os.environ['RUNNER_TEMP']) / 'fritz-dependencies.txt').read_text()
+          allowed = {'firebase-encoders', 'firebase-encoders-proto', 'firebase-encoders-json'}
+          artifacts = set(re.findall(r'com\.google\.firebase:([\w.-]+):', report))
+          forbidden = artifacts - allowed
+          if re.search(r'\bFAILED\s*$', report, re.M):
+              raise SystemExit('Unresolved runtime dependencies; inspect dependency report')
+          print('Allowed Firebase serialization helpers:', sorted(artifacts & allowed))
+          if forbidden:
+              raise SystemExit('Unexpected Firebase runtime dependencies: ' + ', '.join(sorted(forbidden)))
+          PYCODE
+          ./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency firebase-encoders
       - name: Build test APK (license check unchanged)
         run: ./gradlew :app:assembleDebug --stacktrace
       - name: Audit compiled APK
         run: |
           python3 - <<'PYCODE'
-          import zipfile
+          import re, zipfile
           with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as apk:
               dex = [apk.read(n) for n in apk.namelist() if n.startswith('classes') and n.endswith('.dex')]
               assert dex, 'No DEX files found'
-              assert not any(b'Lcom/google/firebase/' in d for d in dex), 'Firebase code remains in DEX'
+              # Only the encoders namespace is permitted, not FirebaseApp or service SDKs.
+              forbidden = {m.group().decode('ascii') for d in dex for m in re.finditer(rb'Lcom/google/firebase/(?!encoders/)[A-Za-z0-9_$/]+;', d)}
+              if forbidden:
+                  raise SystemExit('Unexpected Firebase DEX references: ' + ', '.join(sorted(forbidden)))
               assert any(b'GeneratedAppGlideModuleImpl' in d for d in dex), 'Glide generated module not found'
           print('APK DEX audit passed')
           PYCODE
