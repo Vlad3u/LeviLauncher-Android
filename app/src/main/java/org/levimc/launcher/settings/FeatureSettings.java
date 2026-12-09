@@ -9,7 +9,7 @@ public class FeatureSettings {
     private boolean launcherManagedMcLoginEnabled = false;
     private boolean logcatOverlayEnabled = false;
     private boolean foregroundServiceEnabled = false;
-    private Boolean crashUploadEnabled = true;
+    private Boolean crashUploadEnabled = false;
     private boolean discordRichPresenceEnabled = true;
     /** Package mirror mode: "on" or "off"; null means auto (region detection). */
     private String pkgMirrorMode;
@@ -54,7 +54,7 @@ public class FeatureSettings {
     public boolean isForegroundServiceEnabled() { return foregroundServiceEnabled; }
     public void setForegroundServiceEnabled(boolean enabled) { this.foregroundServiceEnabled = enabled; autoSave(); }
 
-    public boolean isCrashUploadEnabled() { return crashUploadEnabled == null || crashUploadEnabled; }
+    public boolean isCrashUploadEnabled() { return false; }
     public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }
 
     public boolean isDiscordRichPresenceEnabled() { return discordRichPresenceEnabled; }

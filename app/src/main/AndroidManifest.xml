@@ -65,8 +65,6 @@
         android:appCategory="game"
         android:isGame="true">
 
-        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
-        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
 
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
@@ -109,13 +107,6 @@
                 android:value="Keeps the user-started Minecraft runtime at foreground-process priority while the game activity is backgrounded." />
         </service>
 
-        <service
-            android:name="org.levimc.launcher.core.news.LauncherNewsMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
 
         <activity
             android:name="org.levimc.launcher.ui.activities.NewsActivity"

@@ -541,14 +541,11 @@ public class SettingsActivity extends BaseActivity {
         switchForegroundService.setOnCheckedChangeListener((btn, checked) -> fs.setForegroundServiceEnabled(checked));
 
         SwitchMaterial switchCrashUpload = findViewById(R.id.switch_crash_upload);
-        switchCrashUpload.setChecked(fs.isCrashUploadEnabled());
-        switchCrashUpload.setOnCheckedChangeListener((btn, checked) -> {
-            fs.setCrashUploadEnabled(checked);
-            CrashReporter.refreshCrashlyticsCollection(this);
-        });
+        switchCrashUpload.setChecked(false);
+        switchCrashUpload.setEnabled(false);
 
         SwitchMaterial switchDiscordPresence = findViewById(R.id.switch_discord_presence);
-        switchDiscordPresence.setChecked(fs.isDiscordRichPresenceEnabled());
+        switchDiscordPresence.setChecked(false);
         switchDiscordPresence.setEnabled(DiscordPresence.isConfigured());
         switchDiscordPresence.setOnCheckedChangeListener((btn, checked) -> {
             fs.setDiscordRichPresenceEnabled(checked);
