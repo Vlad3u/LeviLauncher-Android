@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">Kullanılabilir tarayıcı yok</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher lisans sözleşmesi</string>
-    <string name="eula_message"><b>LeviLauncher\'a Hoş Geldiniz</b>\n\nBu yazılımı kullanarak aşağıdakileri kabul etmiş olursunuz:\n\n• Bu <b>resmi olmayan</b> bir Minecraft başlatıcısıdır\n• <b>Lisanslı</b> bir Minecraft kopyasına sahip olmanız gerekir\n• Her türlü korsan kullanım veya hile yasaktır\n• Modlar/kaynak paketleri kendi sorumluluğunuzda kullanılır\n• Mojang/Microsoft ile bağlantılı değildir\n\nKullanmaya devam etmek kabul anlamına gelir</string>
+    <string name="eula_title">Fritz\'s Fork LeviLauncher lisans sözleşmesi</string>
+    <string name="eula_message"><b>Fritz\'s Fork LeviLauncher\'a Hoş Geldiniz</b>\n\nBu yazılımı kullanarak aşağıdakileri kabul etmiş olursunuz:\n\n• Bu <b>resmi olmayan</b> bir Minecraft başlatıcısıdır\n• <b>Lisanslı</b> bir Minecraft kopyasına sahip olmanız gerekir\n• Her türlü korsan kullanım veya hile yasaktır\n• Modlar/kaynak paketleri kendi sorumluluğunuzda kullanılır\n• Mojang/Microsoft ile bağlantılı değildir\n\nKullanmaya devam etmek kabul anlamına gelir</string>
     <string name="eula_agree">Kabul Et</string>
     <string name="eula_exit">Reddet</string>
 
@@ -565,7 +565,7 @@
     <string name="ms_active_badge">Etkin</string>
     <string name="ms_account_subtitle_format">Kullanıcı Kimliği: %1$s • Güncelleme: %2$s</string>
     <string name="xbox_avatar">Xbox avatarı</string>
-    <string name="launcher_managed_mc_login">LeviLauncher ile Minecraft\'ta oturum aç</string>
+    <string name="launcher_managed_mc_login">Fritz\'s Fork LeviLauncher ile Minecraft\'ta oturum aç</string>
     <string name="dialog_title_login_required">Oturum açma gerekli</string>
     <string name="dialog_message_login_required">Başlatıcı yönetimli giriş etkin, ancak oturum açılmamış. Oturum açmak için Hesaplar\'a gidin.</string>
     <string name="go_to_accounts">Hesaplar</string>

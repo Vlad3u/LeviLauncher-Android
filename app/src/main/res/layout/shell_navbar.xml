@@ -56,7 +56,9 @@
                 android:gravity="center_vertical"
                 android:includeFontPadding="false"
                 android:singleLine="true"
-                android:text="@string/app_name"
+                android:text="@string/fritz_nav_name"
+                android:maxWidth="100dp"
+                android:ellipsize="end"
                 android:textColor="@color/accent_text"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -125,7 +127,7 @@
                 android:layout_width="1dp"
                 android:layout_height="20dp"
                 android:layout_marginStart="10dp"
-                android:layout_marginEnd="28dp"
+                android:layout_marginEnd="8dp"
                 android:background="@color/ui_border"
                 android:importantForAccessibility="no" />
 

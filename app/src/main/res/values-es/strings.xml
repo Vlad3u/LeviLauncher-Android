@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">No hay navegador disponible</string>
     <!-- License & Security -->
-    <string name="eula_title">Acuerdo de licencia de LeviLauncher</string>
-    <string name="eula_message"><b>Bienvenido a LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
+    <string name="eula_title">Acuerdo de licencia de Fritz\'s Fork LeviLauncher</string>
+    <string name="eula_message"><b>Bienvenido a Fritz\'s Fork LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
     <string name="eula_agree">Aceptar</string>
     <string name="eula_exit">Rechazar</string>
 
@@ -565,7 +565,7 @@
     <string name="ms_active_badge">Activa</string>
     <string name="ms_account_subtitle_format">ID Usuario: %1$s • Actualizado: %2$s</string>
     <string name="xbox_avatar">Avatar de Xbox</string>
-    <string name="launcher_managed_mc_login">Inicia sesión en Minecraft con LeviLauncher</string>
+    <string name="launcher_managed_mc_login">Inicia sesión en Minecraft con Fritz\'s Fork LeviLauncher</string>
     <string name="dialog_title_login_required">Se requiere inicio de sesión</string>
     <string name="dialog_message_login_required">El inicio de sesión gestionado está habilitado, pero no hay ninguna cuenta. Ve a Cuentas para iniciar sesión.</string>
     <string name="go_to_accounts">Cuentas</string>

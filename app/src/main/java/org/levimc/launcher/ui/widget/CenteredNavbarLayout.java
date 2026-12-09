@@ -41,13 +41,22 @@ public class CenteredNavbarLayout extends LinearLayout {
                 + startParams.getMarginEnd() + middleParams.getMarginStart();
         int endInset = getPaddingEnd() + endParams.getMarginStart()
                 + endParams.getMarginEnd() + middleParams.getMarginEnd();
+        int startNatural = start.getMeasuredWidth();
+        int endNatural = end.getMeasuredWidth();
         int sideWidth = Math.max(start.getMeasuredWidth() + startInset,
                 end.getMeasuredWidth() + endInset);
         int offset = Math.min(getResources().getDimensionPixelSize(R.dimen.levi_navbar_center_offset),
                 sideWidth - endInset - end.getMeasuredWidth());
-        startParams.width = sideWidth - startInset + offset;
-        endParams.width = sideWidth - endInset - offset;
-        fitTabPadding(middle, MeasureSpec.getSize(widthMeasureSpec) - 2 * sideWidth, heightMeasureSpec);
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int middleMinimum = Math.round(360 * getResources().getDisplayMetrics().density);
+        if (width - 2 * sideWidth < middleMinimum) {
+            startParams.width = startNatural;
+            endParams.width = endNatural;
+        } else {
+            startParams.width = sideWidth - startInset + offset;
+            endParams.width = sideWidth - endInset - offset;
+        }
+        fitTabPadding(middle, Math.max(0, width - startParams.width - endParams.width - startInset - endInset), heightMeasureSpec);
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fritz_nav_name" translatable="false">Fritz\'s Fork</string>
+    <string name="fritz_about_description">Fritz\'s Fork LeviLauncher — personal fork maintained by Fritz (Vlad3u). Based on LeviLauncher Android by LiteLDev. Original authors and credits below. Apache 2.0.</string>
+    <string name="fritz_about_repo">GitHub · Fritz\'s Fork</string>
+    <string name="fritz_catalog_failure">Could not load LeviMC catalogue (code: %1$s). Check the connection and retry.</string>
+    <string name="fritz_catalog_empty">LeviMC returned an empty catalogue. Refresh to retry.</string>
+    <string name="fritz_catalog_no_match">No resources match. Catalogue contains %1$d entries; try clearing search or filters.</string>
+    <string name="fritz_no_release">No release of this fork has been published yet.</string>
+    <string name="fritz_update_error">Could not check fork updates. See the log for details.</string>
+</resources>

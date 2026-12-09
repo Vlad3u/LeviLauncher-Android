@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">ไม่มีเบราว์เซอร์</string>
     <!-- License & Security -->
-    <string name="eula_title">ข้อตกลงสิทธิ์ใช้งาน LeviLauncher</string>
-    <string name="eula_message"><b>ยินดีต้อนรับสู่ LeviLauncher</b>\n\nเมื่อใช้ซอฟต์แวร์นี้ คุณยอมรับว่า:\n\n• นี่คือตัวเปิด Minecraft ที่<b>ไม่เป็นทางการ</b>\n• คุณต้องมี Minecraft ที่<b>ได้รับอนุญาตอย่างถูกต้อง</b>\n• ห้ามละเมิดลิขสิทธิ์หรือโกงทุกรูปแบบ\n• คุณรับความเสี่ยงเองในการใช้ม็อดและชุดทรัพยากร\n• ไม่มีความเกี่ยวข้องกับ Mojang/Microsoft\n\nการใช้งานต่อถือว่ายอมรับข้อตกลง</string>
+    <string name="eula_title">ข้อตกลงสิทธิ์ใช้งาน Fritz\'s Fork LeviLauncher</string>
+    <string name="eula_message"><b>ยินดีต้อนรับสู่ Fritz\'s Fork LeviLauncher</b>\n\nเมื่อใช้ซอฟต์แวร์นี้ คุณยอมรับว่า:\n\n• นี่คือตัวเปิด Minecraft ที่<b>ไม่เป็นทางการ</b>\n• คุณต้องมี Minecraft ที่<b>ได้รับอนุญาตอย่างถูกต้อง</b>\n• ห้ามละเมิดลิขสิทธิ์หรือโกงทุกรูปแบบ\n• คุณรับความเสี่ยงเองในการใช้ม็อดและชุดทรัพยากร\n• ไม่มีความเกี่ยวข้องกับ Mojang/Microsoft\n\nการใช้งานต่อถือว่ายอมรับข้อตกลง</string>
     <string name="eula_agree">ยอมรับ</string>
     <string name="eula_exit">ปฏิเสธ</string>
 
@@ -562,7 +562,7 @@
     <string name="ms_active_badge">ใช้งานอยู่</string>
     <string name="ms_account_subtitle_format">ID ผู้ใช้: %1$s • อัปเดต: %2$s</string>
     <string name="xbox_avatar">รูปโปรไฟล์ Xbox</string>
-    <string name="launcher_managed_mc_login">ลงชื่อเข้าใช้ Minecraft ด้วย LeviLauncher</string>
+    <string name="launcher_managed_mc_login">ลงชื่อเข้าใช้ Minecraft ด้วย Fritz\'s Fork LeviLauncher</string>
     <string name="dialog_title_login_required">ต้องลงชื่อเข้าใช้</string>
     <string name="dialog_message_login_required">เปิดการเข้าสู่ระบบผ่านตัวเปิดเกม แต่ยังไม่ได้ลงชื่อเข้าใช้บัญชี ไปที่บัญชีเพื่อลงชื่อเข้าใช้</string>
     <string name="go_to_accounts">บัญชี</string>

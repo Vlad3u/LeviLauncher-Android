@@ -333,7 +333,11 @@ public class VersionManager {
             if (!gamesDir.exists()) gamesDir.mkdirs();
 
             String appLabel = String.valueOf(pi.applicationInfo.loadLabel(pm));
-            boolean hasSoFiles = hasSoFilesInDir(new File(pi.applicationInfo.nativeLibraryDir));
+            String nativeDir = pi.applicationInfo.nativeLibraryDir;
+            boolean hasSoFiles = nativeDir != null && hasSoFilesInDir(new File(nativeDir));
+            android.util.Log.i("FritzPackages", "Installed Minecraft version=" + pi.versionName
+                    + ", splits=" + (pi.applicationInfo.splitSourceDirs == null ? 0 : pi.applicationInfo.splitSourceDirs.length)
+                    + ", Play Store source=" + org.levimc.launcher.util.PlayStoreValidator.isMinecraftFromPlayStore(context));
             VersionProfileMetadata metadata = loadMetadata(
                     LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID,
                     VersionProfileMetadataStore.Defaults.installed(pi.packageName, pi.versionName)
@@ -364,12 +368,17 @@ public class VersionManager {
 
             installedVersions.add(gv);
         } catch (PackageManager.NameNotFoundException ignored) {
+            android.util.Log.i("FritzPackages", "Official Minecraft package not installed or not visible");
         }
 
         File[] dirs = baseDir.listFiles(File::isDirectory);
 
         if (dirs != null) {
             for (File dir : dirs) {
+                if (new File(dir, ".fritz-import-incomplete").exists()) {
+                    android.util.Log.w("FritzPackages", "Skipping unfinished import: " + dir.getName());
+                    continue;
+                }
                 File apk = new File(dir, "base.apk.levi");
                 if (!apk.exists()) continue;
 
@@ -379,6 +388,7 @@ public class VersionManager {
                 customVersions.add(gv);
             }
         }
+        android.util.Log.i("FritzPackages", "Instances: installed=" + installedVersions.size() + ", imported=" + customVersions.size());
         restoreSelectedVersion();
     }
 

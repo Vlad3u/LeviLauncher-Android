@@ -1632,13 +1632,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     protected void onResume() {
         super.onResume();
         reportedSurfaceSize.reset();
-        NotificationListenerService.initialize(
-                getApplicationContext(),
-                getIntent().getStringExtra("MINECRAFT_FIREBASE_APP_ID"),
-                getIntent().getStringExtra("MINECRAFT_FIREBASE_API_KEY"),
-                getIntent().getStringExtra("MINECRAFT_FIREBASE_PROJECT_ID"),
-                getIntent().getStringExtra("MINECRAFT_FIREBASE_SENDER_ID")
-        );
+        NotificationListenerService.initialize(getApplicationContext());
         NotificationListenerService.onMinecraftForeground(getApplicationContext());
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> Interop.RegisterWithGNS(getApplicationContext()),
@@ -2110,13 +2104,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     public long initializeXboxLive(final long xalInitArgs, final long xblInitArgs) {
         if (!isEduMode()) {
             final FutureTask<Long> futureTask = new FutureTask<>(() -> {
-                NotificationListenerService.initialize(
-                        getApplicationContext(),
-                        getIntent().getStringExtra("MINECRAFT_FIREBASE_APP_ID"),
-                        getIntent().getStringExtra("MINECRAFT_FIREBASE_API_KEY"),
-                        getIntent().getStringExtra("MINECRAFT_FIREBASE_PROJECT_ID"),
-                        getIntent().getStringExtra("MINECRAFT_FIREBASE_SENDER_ID")
-                );
+                NotificationListenerService.initialize(getApplicationContext());
                 long result = nativeInitializeXboxLive(xalInitArgs, xblInitArgs);
                 if (result >= 0L) {
                     Interop.RegisterWithGNS(getApplicationContext());

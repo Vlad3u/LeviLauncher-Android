@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">사용 가능한 브라우저 없음</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher 사용권 계약</string>
-    <string name="eula_message"><b>LeviLauncher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
+    <string name="eula_title">Fritz\'s Fork LeviLauncher 사용권 계약</string>
+    <string name="eula_message"><b>Fritz\'s Fork LeviLauncher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
     <string name="eula_agree">동의</string>
     <string name="eula_exit">거부</string>
 
@@ -562,7 +562,7 @@
     <string name="ms_active_badge">활성</string>
     <string name="ms_account_subtitle_format">사용자 ID: %1$s • 업데이트: %2$s</string>
     <string name="xbox_avatar">Xbox 아바타</string>
-    <string name="launcher_managed_mc_login">LeviLauncher로 Minecraft에 로그인</string>
+    <string name="launcher_managed_mc_login">Fritz\'s Fork LeviLauncher로 Minecraft에 로그인</string>
     <string name="dialog_title_login_required">로그인 필요</string>
     <string name="dialog_message_login_required">런처 로그인 관리가 활성화되어 있지만 로그인된 계정이 없습니다. 계정에서 로그인하세요.</string>
     <string name="go_to_accounts">계정</string>

@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">কোনো ব্রাউজার নেই</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher লাইসেন্স চুক্তি</string>
-    <string name="eula_message"><b>LeviLauncher-এ স্বাগতম</b>\n\nএই সফটওয়্যার ব্যবহার করে আপনি সম্মত হচ্ছেন যে:\n\n• এটি একটি <b>অনানুষ্ঠানিক</b> Minecraft লঞ্চার\n• আপনার <b>লাইসেন্সপ্রাপ্ত</b> Minecraft থাকতে হবে\n• যেকোনো ধরনের পাইরেসি ও চিটিং নিষিদ্ধ\n• মড ও রিসোর্স প্যাক নিজ দায়িত্বে ব্যবহার করবেন\n• Mojang/Microsoft-এর সঙ্গে সংশ্লিষ্ট নয়\n\nব্যবহার চালিয়ে যাওয়া মানে চুক্তিতে সম্মতি দেওয়া।</string>
+    <string name="eula_title">Fritz\'s Fork LeviLauncher লাইসেন্স চুক্তি</string>
+    <string name="eula_message"><b>Fritz\'s Fork LeviLauncher-এ স্বাগতম</b>\n\nএই সফটওয়্যার ব্যবহার করে আপনি সম্মত হচ্ছেন যে:\n\n• এটি একটি <b>অনানুষ্ঠানিক</b> Minecraft লঞ্চার\n• আপনার <b>লাইসেন্সপ্রাপ্ত</b> Minecraft থাকতে হবে\n• যেকোনো ধরনের পাইরেসি ও চিটিং নিষিদ্ধ\n• মড ও রিসোর্স প্যাক নিজ দায়িত্বে ব্যবহার করবেন\n• Mojang/Microsoft-এর সঙ্গে সংশ্লিষ্ট নয়\n\nব্যবহার চালিয়ে যাওয়া মানে চুক্তিতে সম্মতি দেওয়া।</string>
     <string name="eula_agree">গ্রহণ করুন</string>
     <string name="eula_exit">প্রত্যাখ্যান করুন</string>
 
@@ -565,7 +565,7 @@
     <string name="ms_active_badge">সক্রিয়</string>
     <string name="ms_account_subtitle_format">ব্যবহারকারী ID: %1$s • আপডেট: %2$s</string>
     <string name="xbox_avatar">Xbox অ্যাভাটার</string>
-    <string name="launcher_managed_mc_login">LeviLauncher দিয়ে Minecraft-এ সাইন ইন</string>
+    <string name="launcher_managed_mc_login">Fritz\'s Fork LeviLauncher দিয়ে Minecraft-এ সাইন ইন</string>
     <string name="dialog_title_login_required">সাইন ইন প্রয়োজন</string>
     <string name="dialog_message_login_required">লঞ্চার-পরিচালিত লগইন চালু, কিন্তু কোনো অ্যাকাউন্ট সাইন ইন নেই। সাইন ইন করতে অ্যাকাউন্টে যান।</string>
     <string name="go_to_accounts">অ্যাকাউন্টসমূহ</string>

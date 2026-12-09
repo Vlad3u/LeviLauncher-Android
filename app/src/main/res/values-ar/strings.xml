@@ -179,8 +179,8 @@
 
     <string name="error_no_browser">لا يوجد متصفح متاح</string>
     <!-- License & Security -->
-    <string name="eula_title">اتفاقية ترخيص LeviLauncher</string>
-    <string name="eula_message"><b>مرحبًا بك في LeviLauncher</b>\n\nباستخدام هذا البرنامج، توافق على ما يلي:\n\n• هذا مشغل <b>غير رسمي</b> للعبة Minecraft\n• يجب أن تمتلك نسخة <b>مرخصة</b> من Minecraft\n• يُحظر أي شكل من أشكال القرصنة أو الغش\n• تستخدم المودات وحزم الموارد على مسؤوليتك الخاصة\n• لا توجد صلة بـ Mojang/Microsoft\n\nيُعد استمرار الاستخدام موافقة على الاتفاقية</string>
+    <string name="eula_title">اتفاقية ترخيص Fritz\'s Fork LeviLauncher</string>
+    <string name="eula_message"><b>مرحبًا بك في Fritz\'s Fork LeviLauncher</b>\n\nباستخدام هذا البرنامج، توافق على ما يلي:\n\n• هذا مشغل <b>غير رسمي</b> للعبة Minecraft\n• يجب أن تمتلك نسخة <b>مرخصة</b> من Minecraft\n• يُحظر أي شكل من أشكال القرصنة أو الغش\n• تستخدم المودات وحزم الموارد على مسؤوليتك الخاصة\n• لا توجد صلة بـ Mojang/Microsoft\n\nيُعد استمرار الاستخدام موافقة على الاتفاقية</string>
     <string name="eula_agree">قبول</string>
     <string name="eula_exit">رفض</string>
 
@@ -577,7 +577,7 @@
     <string name="ms_active_badge">نشط</string>
     <string name="ms_account_subtitle_format">معرّف المستخدم: %1$s • التحديث: %2$s</string>
     <string name="xbox_avatar">صورة Xbox الرمزية</string>
-    <string name="launcher_managed_mc_login">تسجيل الدخول إلى Minecraft باستخدام LeviLauncher</string>
+    <string name="launcher_managed_mc_login">تسجيل الدخول إلى Minecraft باستخدام Fritz\'s Fork LeviLauncher</string>
     <string name="dialog_title_login_required">تسجيل الدخول مطلوب</string>
     <string name="dialog_message_login_required">إدارة تسجيل الدخول عبر المشغل مفعّلة، لكن لا يوجد حساب مسجل الدخول. انتقل إلى الحسابات لتسجيل الدخول.</string>
     <string name="go_to_accounts">الحسابات</string>

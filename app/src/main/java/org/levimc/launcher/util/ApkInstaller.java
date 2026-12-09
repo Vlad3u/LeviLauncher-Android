@@ -68,31 +68,23 @@ public class ApkInstaller {
 
     public void install(final Uri apkOrApksUri, final String dirName) {
         executor.submit(() -> {
+            File ownedProfile = null;
+            File ownedLibs = null;
+            boolean success = false;
             try {
                 lastPostedProgress = -1;
                 postProgress(0);
-                File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
-                    return;
-                File externalDir = LauncherStorage.getVersionDir(context, dirName);
-                if (externalDir.exists() && !deleteDir(externalDir))
-                    return;
-                postProgress(5);
-
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
-                }
-                File baseDir = externalDir;
-                if (!baseDir.exists() && !baseDir.mkdirs()) {
-                    postError("Open base dir failed");
-                    return;
-                }
+                File baseDir = createNewProfile(dirName, libTargetDir);
+                ownedProfile = baseDir;
+                ownedLibs = libTargetDir;
+                File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
+                postProgress(PROGRESS_PREPARED);
 
-                String fileName = getFileName(apkOrApksUri);
+                String fileName = ApkUtils.getImportFileName(context, apkOrApksUri);
                 long sourceSize = getContentSize(apkOrApksUri);
                 List<File> apkFilesToExtract = new ArrayList<>();
-                if (fileName != null && fileName.toLowerCase().endsWith(".apks")) {
+                if (ApkUtils.isSplitBundle(fileName)) {
                     boolean foundBaseApk = false;
                     File splitsDir = new File(baseDir, "splits");
 
@@ -134,6 +126,7 @@ public class ApkInstaller {
                                 File parent = outFile.getParentFile();
                                 if (parent != null && !parent.exists()) parent.mkdirs();
 
+                                if (outFile.exists()) throw new IOException("Duplicate APK entry: " + outputName);
                                 try (FileOutputStream fos = new FileOutputStream(outFile)) {
                                     copyStream(zis, fos, bytesCopied -> postProgressFromBytes(countingInput.getBytesRead(), sourceSize, PROGRESS_PREPARED, PROGRESS_COPY_DONE));
                                 }
@@ -170,9 +163,16 @@ public class ApkInstaller {
                 }
 
                 finishInstall(apkFilesToExtract, libTargetDir, baseDir, metadataDir, dirName);
+                success = true;
 
             } catch (Exception e) {
+                android.util.Log.w("FritzApkImport", "Import failed", e);
                 postError("Install error: " + e.getMessage());
+            } finally {
+                if (!success) {
+                    if (ownedProfile != null) deleteDir(ownedProfile);
+                    if (ownedLibs != null && ownedLibs.exists()) deleteDir(ownedLibs);
+                }
             }
         });
     }
@@ -183,6 +183,9 @@ public class ApkInstaller {
      */
     public void installFiles(final List<File> apkFiles, final String dirName) {
         executor.submit(() -> {
+            File ownedProfile = null;
+            File ownedLibs = null;
+            boolean success = false;
             try {
                 lastPostedProgress = -1;
                 postProgress(0);
@@ -190,20 +193,11 @@ public class ApkInstaller {
                     postError("No APK files to install");
                     return;
                 }
-                File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
-                    return;
-                File baseDir = LauncherStorage.getVersionDir(context, dirName);
-                if (baseDir.exists() && !deleteDir(baseDir))
-                    return;
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
-                }
-                if (!baseDir.mkdirs()) {
-                    postError("Open base dir failed");
-                    return;
-                }
+                File baseDir = createNewProfile(dirName, libTargetDir);
+                ownedProfile = baseDir;
+                ownedLibs = libTargetDir;
+                File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
                 postProgress(PROGRESS_PREPARED);
 
                 long totalBytes = 0;
@@ -221,6 +215,7 @@ public class ApkInstaller {
                         if (!splitsDir.exists()) splitsDir.mkdirs();
                         outFile = new File(splitsDir, source.getName().replace(".apk", ".apk.levi"));
                     }
+                    if (outFile.exists()) throw new IOException("Duplicate split APK name");
                     try (InputStream is = new java.io.FileInputStream(source);
                          OutputStream os = new FileOutputStream(outFile)) {
                         copyStream(is, os, bytesCopied -> {
@@ -232,37 +227,62 @@ public class ApkInstaller {
                 }
 
                 finishInstall(apkFilesToExtract, libTargetDir, baseDir, metadataDir, dirName);
+                success = true;
             } catch (Exception e) {
+                android.util.Log.w("FritzApkImport", "Import failed", e);
                 postError("Install error: " + e.getMessage());
+            } finally {
+                if (!success) {
+                    if (ownedProfile != null) deleteDir(ownedProfile);
+                    if (ownedLibs != null && ownedLibs.exists()) deleteDir(ownedLibs);
+                }
             }
         });
     }
 
+    private File createNewProfile(String dirName, File libs) throws IOException {
+        if (dirName == null || !dirName.matches("[A-Za-z0-9._-]{1,40}")
+                || !dirName.equals(LauncherStorage.sanitizeProfileId(dirName))
+                || LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID.equalsIgnoreCase(dirName)) {
+            throw new IOException("Invalid or reserved instance name");
+        }
+        File dir = new File(LauncherStorage.getMinecraftRoot(context), dirName);
+        if (libs.exists() || !dir.mkdir()) throw new IOException("Instance already exists or cannot be created; choose a new name");
+        try {
+            if (!new File(dir, ".fritz-import-incomplete").createNewFile()) throw new IOException("Import marker already exists");
+        } catch (IOException e) {
+            deleteDir(dir);
+            throw e;
+        }
+        return dir;
+    }
+
     private void finishInstall(List<File> apkFilesToExtract, File libTargetDir, File baseDir,
                                File metadataDir, String dirName) throws IOException {
+        File base = new File(baseDir, APK_FILE_NAME);
+        // Android's archive parser expects an APK filename. Validate before extraction.
+        File inspection = new File(baseDir, "base.apk");
+        if (!base.renameTo(inspection)) throw new IOException("Missing or unreadable base APK");
+        String versionName = extractApkVersionName(inspection);
+        if (!inspection.renameTo(base)) throw new IOException("Could not restore base APK filename");
+        if ("unknown_version".equals(versionName)) throw new IOException("Base APK is not a recognized Minecraft package");
+        boolean hasGameLibrary = false;
+        for (File apk : apkFilesToExtract) {
+            try (ZipFile zip = new ZipFile(apk)) {
+                if (zip.getEntry("lib/arm64-v8a/libminecraftpe.so") != null) hasGameLibrary = true;
+            }
+        }
+        if (!hasGameLibrary) throw new IOException("ARM64 game library missing; supply the complete ARM64 APK/split set");
         postProgress(PROGRESS_COPY_DONE);
         extractNativeLibsWithProgress(apkFilesToExtract, libTargetDir);
-
-        String versionName = extractVersionName(baseDir, dirName);
         GamePackageManager.recordImportedLibraries(context, dirName, versionName, apkFilesToExtract);
         postProgress(PROGRESS_METADATA_DONE);
         writeProfileMetadata(metadataDir, dirName, versionName);
-
+        android.util.Log.i("FritzApkImport", "Imported official package ID, version=" + versionName
+                + ", archive count=" + apkFilesToExtract.size());
+        if (!new File(baseDir, ".fritz-import-incomplete").delete()) throw new IOException("Could not finalize import");
         postProgress(PROGRESS_MAX);
         postSuccess(versionName);
-    }
-
-    private String extractVersionName(File baseDir, String dirName) {
-        File baseApkLevi = new File(baseDir, APK_FILE_NAME);
-        if (baseApkLevi.exists()) {
-            String v = extractApkVersionName(baseApkLevi);
-            if (!"unknown_version".equals(v)) return v;
-        }
-        String name = dirName;
-        if (name.startsWith("Minecraft_")) {
-            name = name.substring("Minecraft_".length());
-        }
-        return name;
     }
 
     private static void copyStream(InputStream is, OutputStream os) throws IOException {
@@ -370,19 +390,6 @@ public class ApkInstaller {
         } catch (Exception ignored) {
         }
         return "unknown_version";
-    }
-
-    private String getFileName(Uri uri) {
-        Cursor cursor = context.getContentResolver().query(uri, null, null, null, null);
-        String result = null;
-        if (cursor != null) {
-            int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-            if (nameIndex != -1 && cursor.moveToFirst()) {
-                result = cursor.getString(nameIndex);
-            }
-            cursor.close();
-        }
-        return result;
     }
 
     private long getContentSize(Uri uri) {

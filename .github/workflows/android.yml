@@ -34,20 +34,52 @@ jobs:
         with:
           ndk-version: r28c
           link-to-sdk: true
-      - name: Build test APK (license check unchanged)
+      - name: Check fork version comparator
+        run: |
+          mkdir -p "$RUNNER_TEMP/fritz-tests"
+          javac -d "$RUNNER_TEMP/fritz-tests" app/src/main/java/org/levimc/launcher/util/FritzVersion.java scripts/fritz/VersionSelfTest.java
+          java -cp "$RUNNER_TEMP/fritz-tests" VersionSelfTest
+      - name: Audit runtime dependencies
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace
-      - name: Verify APK signature
+          ./gradlew :app:dependencies --configuration debugRuntimeClasspath > "$RUNNER_TEMP/fritz-dependencies.txt"
+          if grep -E 'com\.google\.firebase:' "$RUNNER_TEMP/fritz-dependencies.txt"; then
+            echo 'Unexpected Firebase runtime dependency' >&2
+            exit 1
+          fi
+      - name: Build test APK (license check unchanged)
+        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Audit compiled APK
         run: |
-          shopt -s nullglob
-          apks=(app/build/outputs/apk/debug/*.apk)
-          test ${#apks[@]} -gt 0
-          for apk in "${apks[@]}"; do
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
-          done
+          python3 - <<'PYCODE'
+          import zipfile
+          with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as apk:
+              dex = [apk.read(n) for n in apk.namelist() if n.startswith('classes') and n.endswith('.dex')]
+              assert dex, 'No DEX files found'
+              assert not any(b'Lcom/google/firebase/' in d for d in dex), 'Firebase code remains in DEX'
+              assert any(b'GeneratedAppGlideModuleImpl' in d for d in dex), 'Glide generated module not found'
+          print('APK DEX audit passed')
+          PYCODE
+      - name: Sign using permanent fork certificate
+        env:
+          FRITZ_KEYSTORE_B64: ${{ secrets.FRITZ_KEYSTORE_B64 }}
+          FRITZ_KEYSTORE_PASSWORD: ${{ secrets.FRITZ_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$FRITZ_KEYSTORE_B64" && test -n "$FRITZ_KEYSTORE_PASSWORD" || { echo 'Configure signing secrets first (scripts/fritz/setup-signing.sh).'; exit 1; }
+          key=$(mktemp "$RUNNER_TEMP/fritz-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FRITZ_KEYSTORE_B64" | base64 -d > "$key"
+          unset FRITZ_KEYSTORE_B64
+          version=$(sed -n 's/^[[:space:]]*versionName "\([0-9.]*-fritz\.[0-9]*\)"/\1/p' app/build.gradle)
+          test -n "$version"
+          mkdir -p signed-apk
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-type PKCS12 --ks-key-alias fritz --ks-pass env:FRITZ_KEYSTORE_PASSWORD --key-pass env:FRITZ_KEYSTORE_PASSWORD --out "signed-apk/Fritz-Fork-LeviLauncher-$version.apk" app/build/outputs/apk/debug/app-debug.apk
+          "$signer" verify --verbose --print-certs "signed-apk/Fritz-Fork-LeviLauncher-$version.apk"
       - uses: actions/upload-artifact@v4.6.2
         with:
-          name: Fritz-Fork-LeviLauncher-1.7.3-test
-          path: app/build/outputs/apk/debug/*.apk
+          name: Fritz-Fork-LeviLauncher-signed
+          path: signed-apk/*.apk
           if-no-files-found: error

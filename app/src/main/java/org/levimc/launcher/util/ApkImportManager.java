@@ -2,9 +2,7 @@ package org.levimc.launcher.util;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
-import android.provider.OpenableColumns;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,31 +43,44 @@ public class ApkImportManager {
         if (apkUri == null) return;
         StorageAccess.retainReadPermission(activity, data, apkUri);
         
-        String fileName = getFileName(apkUri);
-        boolean isApks = fileName != null && fileName.toLowerCase().endsWith(".apks");
-        
-        if (!isApks && fileName != null && !fileName.toLowerCase().endsWith(".apk")) {
-            new CustomAlertDialog(activity)
-                    .setTitleText(activity.getString(R.string.illegal_apk_title))
-                    .setMessage(activity.getString(R.string.not_apk_or_apks))
-                    .setPositiveButton(activity.getString(R.string.exit), v -> {})
-                    .show();
+        String fileName = ApkUtils.getImportFileName(activity, apkUri);
+        boolean isApks = ApkUtils.isSplitBundle(fileName);
+        if (!isApks && fileName != null && !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
+            showInvalidApk(R.string.not_apk_or_apks);
             return;
         }
-        
-        String initialVersionName = isApks 
-                ? ApkUtils.extractMinecraftVersionNameFromApksUri(activity, apkUri)
-                : ApkUtils.extractMinecraftVersionNameFromUri(activity, apkUri);
-                
-        if ("Error Apk".equals(initialVersionName)) {
-            new CustomAlertDialog(activity)
-                    .setTitleText(activity.getString(R.string.illegal_apk_title))
-                    .setMessage(activity.getString(R.string.not_mc_apk))
-                    .setPositiveButton(activity.getString(R.string.exit), v -> {})
-                    .show();
-            return;
-        }
-        showVersionDialog(initialVersionName, (installer, dirName) -> installer.install(apkUri, dirName));
+        showProgress();
+        // APK parsing and temporary file copies can be large; do not block the UI thread.
+        java.util.concurrent.ExecutorService worker = Executors.newSingleThreadExecutor();
+        worker.execute(() -> {
+            String version = "Error Apk";
+            try {
+                version = isApks ? ApkUtils.extractMinecraftVersionNameFromApksUri(activity, apkUri)
+                        : ApkUtils.extractMinecraftVersionNameFromUri(activity, apkUri);
+            } catch (RuntimeException e) {
+                android.util.Log.w("FritzApkImport", "Archive inspection failed", e);
+            } finally {
+                worker.shutdown();
+            }
+            String result = version;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                dismissProgress();
+                if ("Error Apk".equals(result)) {
+                    showInvalidApk(R.string.not_mc_apk);
+                } else {
+                    showVersionDialog(result, (installer, dirName) -> installer.install(apkUri, dirName));
+                }
+            });
+        });
+    }
+
+    private void showInvalidApk(int message) {
+        new CustomAlertDialog(activity)
+                .setTitleText(activity.getString(R.string.illegal_apk_title))
+                .setMessage(activity.getString(message))
+                .setPositiveButton(activity.getString(R.string.exit), v -> {})
+                .show();
     }
 
     /** Installs a downloaded split APK set (base first) as a new instance, asking for its name first. */
@@ -88,7 +99,8 @@ public class ApkImportManager {
                     @Override
                     public void onInstallClicked(String versionName) {
                         showProgress();
-                        ApkInstaller installer = new ApkInstaller(activity, Executors.newSingleThreadExecutor(), new ApkInstaller.InstallCallback() {
+                        java.util.concurrent.ExecutorService installWorker = Executors.newSingleThreadExecutor();
+                        ApkInstaller installer = new ApkInstaller(activity, installWorker, new ApkInstaller.InstallCallback() {
                             @Override
                             public void onProgress(int progress) {
                                 activity.runOnUiThread(() -> progressDialog.setProgress(progress));
@@ -118,7 +130,11 @@ public class ApkImportManager {
                                 });
                             }
                         });
-                        starter.start(installer, versionName);
+                        try {
+                            starter.start(installer, versionName);
+                        } finally {
+                            installWorker.shutdown();
+                        }
                     }
 
                     @Override
@@ -143,21 +159,4 @@ public class ApkImportManager {
         }
     }
 
-    private String getFileName(Uri uri) {
-        String result = null;
-        if ("content".equals(uri.getScheme())) {
-            try (Cursor cursor = activity.getContentResolver().query(uri, null, null, null, null)) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                    if (nameIndex != -1) {
-                        result = cursor.getString(nameIndex);
-                    }
-                }
-            }
-        }
-        if (result == null) {
-            result = uri.getLastPathSegment();
-        }
-        return result;
-    }
 }

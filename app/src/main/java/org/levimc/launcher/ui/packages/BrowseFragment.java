@@ -100,6 +100,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
     @Nullable
     private Catalog.Search.Result result;
     private boolean loadingCatalog;
+    private String catalogErrorCode = "";
     private boolean catalogFailed;
     private int page = 1;
     private int catalogRequest;
@@ -364,6 +365,9 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         if (result != null) {
             packages = result.index.packages();
             catalogFailed = false;
+            catalogErrorCode = "";
+            android.util.Log.i("FritzLeviMC", "catalog loaded: count=" + packages.size()
+                    + ", stale=" + result.stale + ", fetchedAt=" + result.fetchedAtMs);
             String prevGame = filters.selectedGame();
             filters.setGameOptions(Catalog.Search.options(packages).gv);
             bindVersionSpinners();
@@ -380,6 +384,8 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             }
         } else {
             catalogFailed = true;
+            catalogErrorCode = error == null ? "unknown" : String.valueOf(PackageService.code(error));
+            android.util.Log.w("FritzLeviMC", "catalog failed: " + catalogErrorCode);
             staleBanner.setVisibility(View.GONE);
             if (!packages.isEmpty() && error != null && getContext() != null) {
                 android.widget.Toast.makeText(requireContext(),
@@ -453,6 +459,8 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         page = BrowseFragment.Filters.clampPage(page, sorted.size());
         List<CatalogModels.Pkg> items = BrowseFragment.Filters.page(sorted, page);
         boolean showList = !loadingCatalog && !items.isEmpty();
+        if (!loadingCatalog) android.util.Log.d("FritzLeviMC", "catalog render: total="
+                + packages.size() + ", matched=" + sorted.size() + ", facets=" + filters.facetCount());
         adapter.setPage(showList ? items : Collections.emptyList(), page, pages);
         results.setVisibility(showList ? View.VISIBLE : View.INVISIBLE);
         loading.setVisibility(loadingCatalog ? View.VISIBLE : View.GONE);
@@ -468,13 +476,18 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         }
         emptyView.setVisibility(View.VISIBLE);
         if (catalogFailed && packages.isEmpty()) {
-            emptyText.setText(R.string.pkg_catalog_load_failed);
+            emptyText.setText(getString(R.string.fritz_catalog_failure, catalogErrorCode));
             emptyAction.setText(R.string.pkg_retry);
             emptyAction.setVisibility(View.VISIBLE);
             emptyAction.setOnClickListener(v -> {
                 loadCatalog(true);
                 retryFilterContextIfUnavailable();
             });
+        } else if (packages.isEmpty()) {
+            emptyText.setText(R.string.fritz_catalog_empty);
+            emptyAction.setText(R.string.pkg_retry);
+            emptyAction.setVisibility(View.VISIBLE);
+            emptyAction.setOnClickListener(v -> loadCatalog(true));
         } else if (facets > 0) {
             emptyText.setText(R.string.pkg_empty_filters);
             emptyAction.setText(R.string.pkg_filters_clear_all);
@@ -484,7 +497,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 onFiltersChanged();
             });
         } else {
-            emptyText.setText(R.string.pkg_no_results);
+            emptyText.setText(getString(R.string.fritz_catalog_no_match, packages.size()));
         }
     }
 

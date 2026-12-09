@@ -86,13 +86,6 @@
             android:name="appcenter_android_id"
             android:value="@string/appcenter_android_id" />
 
-        <service
-            android:name="com.mojang.minecraftpe.NotificationListenerService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
 
     </application>
 

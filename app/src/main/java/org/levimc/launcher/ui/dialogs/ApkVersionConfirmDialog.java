@@ -166,8 +166,10 @@ public class ApkVersionConfirmDialog extends DialogFragment {
 
     private boolean isValidVersionName(String name) {
         if (name == null || name.isEmpty() || name.length() > 40) return false;
-        String regex = "^[a-zA-Z0-9._]+$";
-        return Pattern.compile(regex).matcher(name).matches();
+        String regex = "^[a-zA-Z0-9._-]+$";
+        return Pattern.compile(regex).matcher(name).matches()
+                && name.equals(LauncherStorage.sanitizeProfileId(name))
+                && !LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID.equalsIgnoreCase(name);
     }
 
     private boolean ensureBaseDirectoryExists() {

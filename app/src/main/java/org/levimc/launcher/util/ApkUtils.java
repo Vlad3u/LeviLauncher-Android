@@ -22,6 +22,22 @@ import org.levimc.launcher.core.minecraft.GamePackageManager;
 import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 
 public class ApkUtils {
+    public static String getImportFileName(Context context, Uri uri) {
+        if ("content".equals(uri.getScheme())) {
+            try (android.database.Cursor cursor = context.getContentResolver().query(uri,
+                    new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getString(0);
+            } catch (RuntimeException e) {
+                android.util.Log.w("FritzApkImport", "File provider did not supply a display name");
+            }
+        }
+        return uri.getLastPathSegment();
+    }
+
+    public static boolean isSplitBundle(String name) {
+        return name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".apks");
+    }
+
     public interface LibExtractProgressCallback {
         void onBytesExtracted(int bytesExtracted);
     }
@@ -32,6 +48,7 @@ public class ApkUtils {
             PackageInfo info = pm.getPackageArchiveInfo(uri.getPath(), 0);
             if (info != null) {
                 String packageName = info.packageName;
+                android.util.Log.i("FritzApkImport", "Archive package=" + packageName + ", version=" + info.versionName);
                 String versionName = info.versionName;
                 if ("com.mojang.minecraftpe".equals(packageName) && versionName != null && !versionName.isEmpty()) {
                     return "Minecraft_" + versionName;
@@ -44,7 +61,7 @@ public class ApkUtils {
         try (InputStream is = context.getContentResolver().openInputStream(uri)) {
             if (is == null) return "Error Apk";
 
-            tempFile = new File(context.getCacheDir(), "temp_apk_" + System.currentTimeMillis() + ".apk");
+            tempFile = File.createTempFile("temp_apk_", ".apk", context.getCacheDir());
             try (OutputStream os = new FileOutputStream(tempFile)) {
                 byte[] buffer = new byte[131072];
                 int len;
@@ -56,6 +73,7 @@ public class ApkUtils {
             PackageInfo info = pm.getPackageArchiveInfo(tempFile.getAbsolutePath(), 0);
             if (info != null) {
                 String packageName = info.packageName;
+                android.util.Log.i("FritzApkImport", "Archive package=" + packageName + ", version=" + info.versionName);
                 String versionName = info.versionName;
 
                 if ("com.mojang.minecraftpe".equals(packageName) && versionName != null && !versionName.isEmpty()) {
@@ -80,7 +98,7 @@ public class ApkUtils {
                 ZipEntry entry;
                 while ((entry = zis.getNextEntry()) != null) {
                     if (!entry.isDirectory() && (entry.getName().equals("base.apk") || entry.getName().endsWith("/base.apk"))) {
-                        tempApkFile = new File(context.getCacheDir(), "temp_base_" + System.currentTimeMillis() + ".apk");
+                        tempApkFile = File.createTempFile("temp_base_", ".apk", context.getCacheDir());
                         try (OutputStream os = new FileOutputStream(tempApkFile)) {
                             byte[] buffer = new byte[131072];
                             int len;
@@ -93,6 +111,7 @@ public class ApkUtils {
                         PackageInfo info = pm.getPackageArchiveInfo(tempApkFile.getAbsolutePath(), 0);
                         if (info != null) {
                             String packageName = info.packageName;
+                            android.util.Log.i("FritzApkImport", "Archive package=" + packageName + ", version=" + info.versionName);
                             String versionName = info.versionName;
                             if ("com.mojang.minecraftpe".equals(packageName) && versionName != null && !versionName.isEmpty()) {
                                 return "Minecraft_" + versionName;
