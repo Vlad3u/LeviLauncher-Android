@@ -1,7 +1,6 @@
 package org.levimc.launcher.core.packages;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.PowerManager;
 import android.util.Log;
 
@@ -153,10 +152,12 @@ public final class PackageService {
 
     // #region Environment
 
-    /** This device's platform, a runtime identifier ("android-arm64" on an arm64 device). */
+    /** Platform of this ARM64-only launcher and game runtime (see app/build.gradle).
+     * A translated ARM64 app on an x86_64 emulator must still select ARM64 packages.
+     * Revisit this if native builds for additional ABIs are introduced.
+     */
     public static String rid() {
-        String[] abis = Build.SUPPORTED_ABIS;
-        return abis == null || abis.length == 0 || abis[0] == null ? "android-arm64" : PackageEngine.platformForAbi(abis[0]);
+        return "android-arm64";
     }
 
     public Config config() {

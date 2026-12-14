@@ -66,7 +66,7 @@ public final class Catalog {
         }
     }
 
-    /** The catalogue copy on disk (catalog.v4.json, so that a copy of the older shape is never read): the details without their READMEs, and when they were fetched. */
+    /** The catalogue copy on disk ({@code catalog.v4-<rid>.json}, so that a copy for another platform or older shape is never read): the details without their READMEs, and when they were fetched. */
     public static final class Cache {
         public static final class Doc {
             public String fetchedAt;
@@ -143,7 +143,7 @@ public final class Catalog {
             synchronized (Catalog.class) {
                 s = instance;
                 if (s == null) {
-                    s = new Catalog(new Cache(new File(PackageService.get().dataDir(), "catalog.v4.json")));
+                    s = new Catalog(new Cache(new File(PackageService.get().dataDir(), "catalog.v4-" + PackageService.rid() + ".json")));
                     instance = s;
                 }
             }
@@ -859,7 +859,11 @@ public final class Catalog {
             Set<String> modpacks;
             try {
                 IndexDoc doc = getJson(ctx2, baseUrl.replaceAll("/+$", "") + "/index.json", IndexDoc.class);
-                descriptions = clientPackages(doc, PackageService.rid());
+                String rid = PackageService.rid();
+                descriptions = clientPackages(doc, rid);
+                PackageService.info("FritzLeviMC index: rid=" + rid
+                        + ", total=" + CatalogModels.Detail.list(doc == null ? null : doc.mods).size()
+                        + ", clientCandidates=" + descriptions.size());
                 ranks = popularity(doc);
                 modpacks = modpacks(doc);
             } catch (Exception e) {
@@ -921,6 +925,8 @@ public final class Catalog {
                     out.add(d);
                 }
             }
+            PackageService.info("FritzLeviMC details: requested=" + ids.size()
+                    + ", fetched=" + fetched.get() + ", available=" + out.size());
             return out;
         }
 

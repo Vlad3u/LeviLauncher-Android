@@ -48,6 +48,16 @@ public class CatalogIndexTest {
     }
 
     @Test
+    public void arm64BuildUsesArm64Catalogue() {
+        assertEquals("android-arm64", PackageService.rid());
+        String json = "{\"mods\":[{\"id\":\"github.com/test/arm\",\"side\":[\"client\"],"
+                + "\"platform\":[\"android-arm64\"]},{\"id\":\"github.com/test/x64\","
+                + "\"side\":[\"client\"],\"platform\":[\"android-x64\"]}]}";
+        assertEquals(Collections.singleton("github.com/test/arm"),
+                Catalog.Client.clientPackages(indexDoc(json), PackageService.rid()).keySet());
+    }
+
+    @Test
     public void testParsePackage() {
         CatalogModels.Pkg p = Fixtures.pkg(Fixtures.HOLO);
         assertNotNull("LHolo has a client variant for android-arm64", p);
