@@ -98,3 +98,6 @@ commit_msg.txt
 *.patch
 !/app/src/main/cpp/worldtools/vendor/zstd/build/
 /.vs
+
+# Pinned native SDK is prepared from an authorized upstream release, not committed.
+/app/src/main/jniLibs/arm64-v8a/libdiscord_partner_sdk.so

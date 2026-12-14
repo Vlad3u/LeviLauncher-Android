@@ -66,6 +66,16 @@ jobs:
               raise SystemExit('Unexpected Firebase runtime dependencies: ' + ', '.join(sorted(forbidden)))
           PYCODE
           ./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency firebase-encoders
+      - name: Prepare pinned native gxcore dependency
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream_dir=$(mktemp -d "$RUNNER_TEMP/fritz-upstream.XXXXXX")
+          trap 'rm -rf "$upstream_dir"' EXIT
+          gh release download v1.7.3 --repo LiteLDev/LeviLauncher-Android \
+            --pattern 'LeviLauncher-v1.7.3-release.apk' --dir "$upstream_dir"
+          python3 scripts/fritz/native_dependencies.py prepare "$upstream_dir/LeviLauncher-v1.7.3-release.apk"
       - name: Build test APK (license check unchanged)
         env:
           FRITZ_CURSEFORGE_API_KEY: ${{ secrets.FRITZ_CURSEFORGE_API_KEY }}
@@ -84,6 +94,8 @@ jobs:
               assert any(b'GeneratedAppGlideModuleImpl' in d for d in dex), 'Glide generated module not found'
           print('APK DEX audit passed')
           PYCODE
+      - name: Audit native ELF dependencies
+        run: python3 scripts/fritz/native_dependencies.py audit app/build/outputs/apk/debug/app-debug.apk
       - name: Sign using permanent fork certificate
         env:
           FRITZ_KEYSTORE_B64: ${{ secrets.FRITZ_KEYSTORE_B64 }}

@@ -118,6 +118,7 @@ android {
             keepDebugSymbols += [
                     "**/libpreloader.so",
                     "**/libgxcore.so",
+                    "**/libdiscord_partner_sdk.so",
                     "**/libinbuiltmods.so"
             ]
         }
