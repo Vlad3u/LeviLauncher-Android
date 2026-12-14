@@ -390,6 +390,7 @@ public class VersionManager {
         }
         android.util.Log.i("FritzPackages", "Instances: installed=" + installedVersions.size() + ", imported=" + customVersions.size());
         restoreSelectedVersion();
+        org.levimc.launcher.util.FritzApkInspection.scanInstalled(context);
     }
 
     private void syncInstalledMetadata(String packageName, String versionName, VersionProfileMetadata metadata) {

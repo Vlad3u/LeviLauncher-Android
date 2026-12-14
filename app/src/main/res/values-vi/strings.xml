@@ -88,7 +88,7 @@
 
     <string name="illegal_apk_title">File APK không hợp pháp</string>
     <string name="not_mc_apk">Không phải file Minecraft APK</string>
-    <string name="not_apk_or_apks">Vui lòng chọn file APK hoặc APKS.</string>
+    <string name="not_apk_or_apks">Vui lòng chọn file APK hoặc APKS. (APK / APKS / XAPK)</string>
 
     <string name="not_found_version">Không tìm thấy phiên bản</string>
 
@@ -580,8 +580,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Ứng dụng bị lỗi</string>
     <string name="crash_upload">Tải lên báo cáo sự cố</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Hiển thị hoạt động của launcher, phiên bản Minecraft và thời gian đã chơi trên Discord</string>
+
+
     <string name="crash_details_title">Chi tiết lỗi</string>
     <string name="crash_back_to_main">Trở về Trang chủ</string>
     <string name="crash_share_log">Chia sẻ nhật ký</string>

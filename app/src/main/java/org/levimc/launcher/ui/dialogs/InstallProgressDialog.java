@@ -150,6 +150,16 @@ public class InstallProgressDialog extends Dialog {
         return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
     }
 
+    public void dismissImmediately() {
+        if (progressAnimator != null) {
+            progressAnimator.cancel();
+            progressAnimator = null;
+        }
+        View content = findViewById(android.R.id.content);
+        if (content != null) content.animate().setListener(null).withEndAction(null).cancel();
+        super.dismiss();
+    }
+
     @Override
     public void dismiss() {
         if (progressAnimator != null) {

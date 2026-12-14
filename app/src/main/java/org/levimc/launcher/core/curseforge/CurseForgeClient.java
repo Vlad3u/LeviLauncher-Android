@@ -44,6 +44,8 @@ public class CurseForgeClient {
 
     private CurseForgeClient() {
         this.client = new OkHttpClient.Builder()
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .writeTimeout(30, TimeUnit.SECONDS)
@@ -62,7 +64,7 @@ public class CurseForgeClient {
         int code = response.code();
         if (code == 401 || code == 403) {
             String reason = API_KEY == null || API_KEY.isEmpty()
-                    ? "no CurseForge API key in this build (set curseforge.api_key in local.properties)"
+                    ? "no CurseForge API key in this build (set curseforge.api_key locally or FRITZ_CURSEFORGE_API_KEY in CI)"
                     : "CurseForge rejected the API key";
             return new IOException(reason + " (HTTP " + code + ")");
         }

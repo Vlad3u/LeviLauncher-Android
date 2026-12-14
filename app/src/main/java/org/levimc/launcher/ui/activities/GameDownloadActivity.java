@@ -279,6 +279,7 @@ public class GameDownloadActivity extends BaseActivity implements GameDownloads.
 
     @Override
     protected void onDestroy() {
+        if (apkImportManager != null) apkImportManager.dispose();
         clearCreatorNotice();
         disposed = true;
         catalogRequest++;

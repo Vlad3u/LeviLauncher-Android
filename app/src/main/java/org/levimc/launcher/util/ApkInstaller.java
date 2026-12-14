@@ -96,6 +96,8 @@ public class ApkInstaller {
                         CountingInputStream countingInput = new CountingInputStream(rawInput);
                         ZipInputStream zis = new ZipInputStream(new BufferedInputStream(countingInput));
                         ZipEntry entry;
+                        long remaining = FritzArchivePolicy.MAX_APK_BYTES;
+                        int members = 0;
                         try {
                             while ((entry = zis.getNextEntry()) != null) {
                                 if (entry.isDirectory()) {
@@ -104,15 +106,18 @@ public class ApkInstaller {
                                 }
 
                                 String entryName = entry.getName();
+                                if (!FritzArchivePolicy.safeEntry(entryName)) throw new IOException("Unsafe archive entry");
+                                if (entryName.toLowerCase(java.util.Locale.ROOT).endsWith(".obb")) throw new IOException("OBB bundles are not supported");
                                 if (!entryName.endsWith(".apk")) {
                                     zis.closeEntry();
                                     continue;
                                 }
 
+                                if (++members > 128) throw new IOException("Too many APK entries");
                                 File outFile;
                                 String outputName;
 
-                                if (entryName.equals("base.apk") || entryName.endsWith("/base.apk")) {
+                                if (FritzArchivePolicy.isBase(entryName)) {
                                     outFile = new File(baseDir, APK_FILE_NAME);
                                     outputName = APK_FILE_NAME;
                                 } else {
@@ -128,8 +133,10 @@ public class ApkInstaller {
 
                                 if (outFile.exists()) throw new IOException("Duplicate APK entry: " + outputName);
                                 try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                                    copyStream(zis, fos, bytesCopied -> postProgressFromBytes(countingInput.getBytesRead(), sourceSize, PROGRESS_PREPARED, PROGRESS_COPY_DONE));
+                                    FritzArchivePolicy.copyBounded(zis, fos, remaining);
+                                    postProgressFromBytes(countingInput.getBytesRead(), sourceSize, PROGRESS_PREPARED, PROGRESS_COPY_DONE);
                                 }
+                                remaining -= outFile.length();
                                 apkFilesToExtract.add(outFile);
 
                                 if (outputName.equals(APK_FILE_NAME)) {
@@ -142,7 +149,7 @@ public class ApkInstaller {
                         }
                     }
                     if (!foundBaseApk) {
-                        postError("No base.apk found in APKS bundle");
+                        postError("No recognized base APK found in bundle");
                         return;
                     }
                 } else {
@@ -153,11 +160,8 @@ public class ApkInstaller {
                             postError("Open apk failed");
                             return;
                         }
-                        long[] copied = {0};
-                        copyStream(is, os, bytesCopied -> {
-                            copied[0] += bytesCopied;
-                            postProgressFromBytes(copied[0], sourceSize, PROGRESS_PREPARED, PROGRESS_COPY_DONE);
-                        });
+                        FritzArchivePolicy.copyBounded(is, os, FritzArchivePolicy.MAX_APK_BYTES);
+                        postProgress(PROGRESS_COPY_DONE);
                     }
                     apkFilesToExtract.add(dstApkFile);
                 }

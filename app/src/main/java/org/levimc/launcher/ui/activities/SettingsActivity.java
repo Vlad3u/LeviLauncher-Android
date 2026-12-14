@@ -70,6 +70,21 @@ import java.util.List;
 import java.util.Locale;
 
 public class SettingsActivity extends BaseActivity {
+    private android.app.Dialog activeSettingsDialog;
+
+    private void dismissSettingsDialog() {
+        android.app.Dialog dialog = activeSettingsDialog;
+        activeSettingsDialog = null;
+        if (dialog instanceof CustomAlertDialog) ((CustomAlertDialog) dialog).dismissImmediately();
+        else if (dialog != null && dialog.isShowing()) dialog.dismiss();
+    }
+
+    private void showSettingsDialog(android.app.Dialog dialog) {
+        dismissSettingsDialog();
+        if (isFinishing() || isDestroyed()) return;
+        activeSettingsDialog = dialog;
+        dialog.show();
+    }
 
     /** Optional search text: the page opens on the first setting that matches it. */
     public static final String EXTRA_SEARCH = "org.levimc.launcher.settings.SEARCH";
@@ -513,17 +528,17 @@ public class SettingsActivity extends BaseActivity {
         TextView languageCurrent = findViewById(R.id.language_current);
         languageCurrent.setText(languageOptions[defaultIdx]);
         // Windows: the row shows the current language and "Change" opens the choice.
-        findViewById(R.id.language_change).setOnClickListener(v -> new CustomAlertDialog(this)
+        findViewById(R.id.language_change).setOnClickListener(v -> showSettingsDialog(new CustomAlertDialog(this)
                 .setTitleText(getString(R.string.language))
                 .setItems(languageOptions, (dialog, which) -> {
                     String code = languageCodes[which];
                     languageCurrent.setText(languageOptions[which]);
                     if (!code.equals(languageManager.getCurrentLanguage())) {
+                        dismissSettingsDialog();
                         languageManager.setAppLanguage(code);
                     }
                 })
-                .setNegativeButton(getString(R.string.cancel), null)
-                .show());
+                .setNegativeButton(getString(R.string.cancel), null)));
 
         SwitchMaterial switchLogcat = findViewById(R.id.switch_logcat);
         switchLogcat.setChecked(fs.isLogcatOverlayEnabled());
@@ -674,14 +689,15 @@ public class SettingsActivity extends BaseActivity {
         String current = start ? themeManager.getScheduleStart() : themeManager.getScheduleEnd();
         int minutes = ThemeManager.parseMinutes(current);
         if (minutes < 0) minutes = start ? 20 * 60 : 7 * 60;
-        new TimePickerDialog(this, (view, hour, minute) -> {
+        showSettingsDialog(new TimePickerDialog(this, (view, hour, minute) -> {
+            dismissSettingsDialog();
             String value = String.format(Locale.ROOT, "%02d:%02d", hour, minute);
             boolean wasDark = PersonalizationManager.isDarkActive(this);
             if (start) themeManager.setSchedule(value, themeManager.getScheduleEnd());
             else themeManager.setSchedule(themeManager.getScheduleStart(), value);
             updateThemeModePanel(themeManager.getCurrentMode());
             if (wasDark != PersonalizationManager.isDarkActive(this)) recreate();
-        }, minutes / 60, minutes % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
+        }, minutes / 60, minutes % 60, android.text.format.DateFormat.is24HourFormat(this)));
     }
 
     /** The light/dark tab of "按模式分别设置" decides which mode the color and base edits apply to. */
@@ -796,7 +812,7 @@ public class SettingsActivity extends BaseActivity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(0, dp(4), 0, dp(4));
         box.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
-        new CustomAlertDialog(this)
+        showSettingsDialog(new CustomAlertDialog(this)
                 .setTitleText(getString(R.string.settings_ui_custom_color))
                 .setCustomView(box)
                 .setPositiveButton(getString(R.string.apply), v -> {
@@ -804,11 +820,11 @@ public class SettingsActivity extends BaseActivity {
                     if (color == null) {
                         Toast.makeText(this, R.string.invalid_color_format, Toast.LENGTH_SHORT).show();
                     } else {
+                        dismissSettingsDialog();
                         setAccent(color);
                     }
                 })
-                .setNegativeButton(getString(R.string.cancel), null)
-                .show();
+                .setNegativeButton(getString(R.string.cancel), null));
     }
 
     /** Accepts "#RRGGBB", "RRGGBB" or "R,G,B"; null when invalid. */
@@ -1229,6 +1245,7 @@ public class SettingsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        dismissSettingsDialog();
         handler.removeCallbacksAndMessages(null);
         if (pkgSettingsSection != null) {
             pkgSettingsSection.onDestroy();

@@ -53,32 +53,32 @@ public class ApkImportManager {
         // APK parsing and temporary file copies can be large; do not block the UI thread.
         java.util.concurrent.ExecutorService worker = Executors.newSingleThreadExecutor();
         worker.execute(() -> {
-            String version = "Error Apk";
+            FritzApkInspection.Result result;
             try {
-                version = isApks ? ApkUtils.extractMinecraftVersionNameFromApksUri(activity, apkUri)
-                        : ApkUtils.extractMinecraftVersionNameFromUri(activity, apkUri);
-            } catch (RuntimeException e) {
-                android.util.Log.w("FritzApkImport", "Archive inspection failed", e);
+                result = FritzApkInspection.inspect(activity.getApplicationContext(), apkUri, isApks);
             } finally {
                 worker.shutdown();
             }
-            String result = version;
             activity.runOnUiThread(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 dismissProgress();
-                if ("Error Apk".equals(result)) {
-                    showInvalidApk(R.string.not_mc_apk);
+                if (result.error != null) {
+                    showInvalidApk(result.error);
                 } else {
-                    showVersionDialog(result, (installer, dirName) -> installer.install(apkUri, dirName));
+                    showVersionDialog(result.version, (installer, dirName) -> installer.install(apkUri, dirName));
                 }
             });
         });
     }
 
     private void showInvalidApk(int message) {
+        showInvalidApk(activity.getString(message));
+    }
+
+    private void showInvalidApk(String message) {
         new CustomAlertDialog(activity)
                 .setTitleText(activity.getString(R.string.illegal_apk_title))
-                .setMessage(activity.getString(message))
+                .setMessage(message)
                 .setPositiveButton(activity.getString(R.string.exit), v -> {})
                 .show();
     }
@@ -103,12 +103,13 @@ public class ApkImportManager {
                         ApkInstaller installer = new ApkInstaller(activity, installWorker, new ApkInstaller.InstallCallback() {
                             @Override
                             public void onProgress(int progress) {
-                                activity.runOnUiThread(() -> progressDialog.setProgress(progress));
+                                activity.runOnUiThread(() -> { if (isActivityAlive()) progressDialog.setProgress(progress); });
                             }
 
                             @Override
                             public void onSuccess(String versionName) {
                                 activity.runOnUiThread(() -> {
+                                    if (!isActivityAlive()) return;
                                     dismissProgress();
                                     Toast.makeText(
                                             activity,
@@ -125,6 +126,7 @@ public class ApkImportManager {
                             @Override
                             public void onError(String errorMsg) {
                                 activity.runOnUiThread(() -> {
+                                    if (!isActivityAlive()) return;
                                     dismissProgress();
                                     Toast.makeText(activity, errorMsg, Toast.LENGTH_LONG).show();
                                 });
@@ -144,13 +146,21 @@ public class ApkImportManager {
         dialog.show(((AppCompatActivity) activity).getSupportFragmentManager(), "ApkVersionConfirmDialog");
     }
 
+    private boolean isActivityAlive() { return !activity.isFinishing() && !activity.isDestroyed(); }
+
+    public void dispose() {
+        importCompleteListener = null;
+        if (progressDialog.isShowing()) progressDialog.dismissImmediately();
+    }
+
     void showProgress() {
+        if (!isActivityAlive()) return;
         progressDialog.setProgress(0);
         if (!progressDialog.isShowing()) progressDialog.show();
     }
 
     void dismissProgress() {
-        if (progressDialog.isShowing()) progressDialog.dismiss();
+        if (progressDialog.isShowing()) progressDialog.dismissImmediately();
     }
 
     public void handleActivityResult(int resultCode, Intent data) {

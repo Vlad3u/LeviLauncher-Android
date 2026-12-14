@@ -22,6 +22,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -39,6 +42,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fritz-tests"
           javac -d "$RUNNER_TEMP/fritz-tests" app/src/main/java/org/levimc/launcher/util/FritzVersion.java scripts/fritz/VersionSelfTest.java
           java -cp "$RUNNER_TEMP/fritz-tests" VersionSelfTest
+      - name: Archive regression tests
+        run: |
+          javac -d "$RUNNER_TEMP/fritz-tests" app/src/main/java/org/levimc/launcher/util/FritzArchivePolicy.java scripts/fritz/ArchiveSelfTest.java
+          java -cp "$RUNNER_TEMP/fritz-tests" ArchiveSelfTest
       - name: Audit runtime dependencies
         run: |
           chmod +x gradlew
@@ -60,6 +67,8 @@ jobs:
           PYCODE
           ./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency firebase-encoders
       - name: Build test APK (license check unchanged)
+        env:
+          FRITZ_CURSEFORGE_API_KEY: ${{ secrets.FRITZ_CURSEFORGE_API_KEY }}
         run: ./gradlew :app:assembleDebug --stacktrace
       - name: Audit compiled APK
         run: |

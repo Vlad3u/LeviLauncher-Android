@@ -88,7 +88,7 @@
 
     <string name="illegal_apk_title">Geçersiz APK</string>
     <string name="not_mc_apk">Bu bir Minecraft APK\'sı değil</string>
-    <string name="not_apk_or_apks">Lütfen bir APK veya APKS dosyası seçin</string>
+    <string name="not_apk_or_apks">Lütfen bir APK veya APKS dosyası seçin (APK / APKS / XAPK)</string>
 
     <string name="not_found_version">Sürüm bulunamadı</string>
 
@@ -581,8 +581,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Uygulama çöktü</string>
     <string name="crash_upload">Çökme raporu yükleme</string>
-    <string name="discord_rich_presence">Discord Zengin Durum</string>
-    <string name="discord_rich_presence_desc">Başlatıcı etkinliğini, Minecraft sürümünü ve geçen süreyi Discord\'da göster</string>
+
+
     <string name="crash_details_title">Çökme ayrıntıları</string>
     <string name="crash_back_to_main">Ana Sayfaya Dön</string>
     <string name="crash_share_log">Günlüğü Paylaş</string>

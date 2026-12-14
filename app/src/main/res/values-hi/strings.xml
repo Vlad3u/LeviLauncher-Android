@@ -88,7 +88,7 @@
 
     <string name="illegal_apk_title">अवैध APK</string>
     <string name="not_mc_apk">Minecraft APK नहीं है</string>
-    <string name="not_apk_or_apks">कृपया APK या APKS फ़ाइल चुनें</string>
+    <string name="not_apk_or_apks">कृपया APK या APKS फ़ाइल चुनें (APK / APKS / XAPK)</string>
 
     <string name="not_found_version">कोई संस्करण नहीं मिला</string>
 
@@ -581,8 +581,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">एप्लिकेशन क्रैश हो गया</string>
     <string name="crash_upload">क्रैश रिपोर्ट अपलोड करें</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Discord पर लॉन्चर गतिविधि, Minecraft संस्करण और बीता हुआ समय दिखाएँ</string>
+
+
     <string name="crash_details_title">क्रैश विवरण</string>
     <string name="crash_back_to_main">होम पर वापस जाएं</string>
     <string name="crash_share_log">लॉग साझा करें</string>

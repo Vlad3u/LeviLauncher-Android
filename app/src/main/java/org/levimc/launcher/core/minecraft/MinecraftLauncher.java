@@ -51,12 +51,12 @@ public class MinecraftLauncher {
     }
 
     public static String getRuntimeAbi() {
-        String[] supported = android.os.Process.is64Bit()
-                ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
-        if (supported.length == 0) {
-            throw new IllegalStateException("No ABI matches the launcher process");
+        // This fork ships only ARM64 libraries. Device ABI ordering may describe
+        // the host of a native bridge, rather than the loaded launcher binaries.
+        if (!android.os.Process.is64Bit() || !java.util.Arrays.asList(Build.SUPPORTED_ABIS).contains("arm64-v8a")) {
+            throw new IllegalStateException("ARM64 runtime not available");
         }
-        return supported[0];
+        return "arm64-v8a";
     }
 
     public static File getRuntimeLibAbiDir(Context context, String profileId, String abi) {

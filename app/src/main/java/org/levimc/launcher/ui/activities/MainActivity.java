@@ -972,4 +972,9 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.nav_tab_launch).setOnClickListener(v -> {});
     }
 
- }
+     @Override
+    protected void onDestroy() {
+        if (apkImportManager != null) apkImportManager.dispose();
+        super.onDestroy();
+    }
+}

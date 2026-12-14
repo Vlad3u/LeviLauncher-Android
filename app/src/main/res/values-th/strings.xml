@@ -88,7 +88,7 @@
 
     <string name="illegal_apk_title">APK ไม่ถูกต้อง</string>
     <string name="not_mc_apk">ไม่ใช่ APK ของ Minecraft</string>
-    <string name="not_apk_or_apks">โปรดเลือกไฟล์ APK หรือ APKS</string>
+    <string name="not_apk_or_apks">โปรดเลือกไฟล์ APK หรือ APKS (APK / APKS / XAPK)</string>
 
     <string name="not_found_version">ไม่พบเวอร์ชัน</string>
 
@@ -578,8 +578,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">แอปขัดข้อง</string>
     <string name="crash_upload">อัปโหลดรายงานข้อขัดข้อง</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">แสดงกิจกรรมตัวเปิดเกม เวอร์ชัน Minecraft และเวลาที่ผ่านไปบน Discord</string>
+
+
     <string name="crash_details_title">รายละเอียดข้อขัดข้อง</string>
     <string name="crash_back_to_main">กลับหน้าหลัก</string>
     <string name="crash_share_log">แชร์บันทึก</string>

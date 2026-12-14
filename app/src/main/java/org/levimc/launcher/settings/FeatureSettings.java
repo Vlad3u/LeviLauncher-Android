@@ -10,7 +10,6 @@ public class FeatureSettings {
     private boolean logcatOverlayEnabled = false;
     private boolean foregroundServiceEnabled = false;
     private Boolean crashUploadEnabled = false;
-    private boolean discordRichPresenceEnabled = true;
     /** Package mirror mode: "on" or "off"; null means auto (region detection). */
     private String pkgMirrorMode;
     /** Whether packages' hook scripts run; null means true. */
@@ -57,8 +56,6 @@ public class FeatureSettings {
     public boolean isCrashUploadEnabled() { return false; }
     public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }
 
-    public boolean isDiscordRichPresenceEnabled() { return discordRichPresenceEnabled; }
-    public void setDiscordRichPresenceEnabled(boolean enabled) { this.discordRichPresenceEnabled = enabled; autoSave(); }
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }

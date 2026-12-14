@@ -88,7 +88,7 @@
 
     <string name="illegal_apk_title">APK illégal</string>
     <string name="not_mc_apk">Ce n\'est pas un APK Minecraft</string>
-    <string name="not_apk_or_apks">Veuillez sélectionner un fichier APK ou APKS</string>
+    <string name="not_apk_or_apks">Veuillez sélectionner un fichier APK ou APKS (APK / APKS / XAPK)</string>
 
     <string name="not_found_version">Aucune version trouvée</string>
 
@@ -581,8 +581,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">L\'application s\'est arrêtée</string>
     <string name="crash_upload">Téléverser le rapport de plantage</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Afficher l\'activité du lanceur, la version de Minecraft et le temps écoulé sur Discord</string>
+
+
     <string name="crash_details_title">Détails du plantage</string>
     <string name="crash_back_to_main">Retour à l\'accueil</string>
     <string name="crash_share_log">Partager le journal</string>

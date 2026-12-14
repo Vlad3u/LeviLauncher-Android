@@ -24,7 +24,6 @@
         </intent>
     </queries>
 
-    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
 
     <application>
 
