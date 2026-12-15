@@ -1,6 +1,8 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
 
 -keep class com.discord.** { *; }
+# Preserve the native ABI declaration; no Discord integration is enabled.
+-keep class org.levimc.launcher.core.discord.DiscordPresenceNative { *; }
 
 -keep,includedescriptorclasses class org.levimc.** { *; }
 

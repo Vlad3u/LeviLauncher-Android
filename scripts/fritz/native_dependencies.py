@@ -43,6 +43,22 @@ def elf_info(path):
     return set(re.findall(r'\(NEEDED\).*?\[([^\]]+)\]', dynamic))
 
 
+def audit_discord_bridge(apk):
+    # Allow only the exact JNI ABI declaration required for a compatibility test.
+    # Presence lifecycle classes and the Java Social SDK remain forbidden.
+    bridge = b'Lorg/levimc/launcher/core/discord/DiscordPresenceNative;'
+    present = False
+    for n in apk.namelist():
+        if re.fullmatch(r'classes\d*\.dex', n):
+            dex = apk.read(n)
+            present |= bridge in dex
+            remaining = dex.replace(bridge, b'')
+            if b'Lorg/levimc/launcher/core/discord/' in remaining or b'Lcom/discord/socialsdk/' in remaining:
+                raise ValueError('Unexpected Discord Java integration in DEX')
+    if not present:
+        raise ValueError('Missing Discord JNI compatibility declaration')
+
+
 def audit(path):
     with zipfile.ZipFile(path) as apk, tempfile.TemporaryDirectory() as tmp:
         prefix = f'lib/{ABI}/'
@@ -66,11 +82,7 @@ def audit(path):
             raise ValueError('Missing ELF DT_NEEDED dependencies: ' + ', '.join(f'{a} -> {b}' for a, b in missing))
         if SDK not in names or sha(apk.read(prefix + SDK)) != SDK_SHA256:
             raise ValueError('Missing or changed pinned Discord native dependency')
-        for n in apk.namelist():
-            if re.fullmatch(r'classes\d*\.dex', n):
-                dex = apk.read(n)
-                if b'Lorg/levimc/launcher/core/discord/' in dex or b'Lcom/discord/socialsdk/' in dex:
-                    raise ValueError('Unexpected Discord Java integration in DEX')
+        audit_discord_bridge(apk)
         print(f'Native dependency audit PASS: {len(names)} ARM64 libraries, no missing DT_NEEDED dependencies')
 
 
