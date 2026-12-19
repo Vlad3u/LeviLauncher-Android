@@ -48,6 +48,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.documentfile:documentfile:1.1.0")
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     kapt(libs.androidx.room.compiler)
@@ -58,8 +59,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.httpclient)
     implementation(libs.androidx.annotation)
-    implementation(libs.firebase.messaging)
-    implementation(libs.firebase.iid)
 
     implementation(libs.pkix)
 
@@ -91,6 +90,4 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
 
-    implementation(libs.firebase.messaging)
-    implementation(libs.firebase.iid)
 }

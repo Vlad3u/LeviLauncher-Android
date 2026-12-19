@@ -2,6 +2,7 @@
 
 -keep class com.discord.** { *; }
 -keep class org.levimc.launcher.core.discord.DiscordPresenceNative { *; }
+-keep class org.levimc.launcher.core.discord.DiscordPresence { *; }
 
 -keep,includedescriptorclasses class org.levimc.** { *; }
 

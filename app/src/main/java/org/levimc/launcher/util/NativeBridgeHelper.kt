@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import org.json.JSONObject
 import org.levimc.launcher.core.minecraft.LauncherApplication
 import androidx.core.content.edit
@@ -34,8 +35,10 @@ object NativeBridgeHelper {
                 try {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
+                    Log.i("FritzNativeBridge", "gxcore initialization completed")
                     true
-                } catch (_: Throwable) {
+                } catch (error: Throwable) {
+                    Log.e("FritzNativeBridge", "gxcore initialization failed", error)
                     false
                 }
             }

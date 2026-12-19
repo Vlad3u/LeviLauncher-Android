@@ -6,7 +6,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/about_page_title" android:textAppearance="@style/TextAppearance.Levi.PageTitle" android:textSize="18sp" android:accessibilityHeading="true" android:layout_weight="1" />
                 </LinearLayout>
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/misc_about_subtitle" android:textAppearance="@style/TextAppearance.Levi.AboutCaption" android:textSize="11sp" android:layout_marginTop="3dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fritz_about_description" android:textAppearance="@style/TextAppearance.Levi.AboutCaption" android:textSize="11sp" android:layout_marginTop="3dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/about_overview_panel" android:layout_marginTop="8dp">
@@ -72,7 +72,7 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/about_source_title" android:textAppearance="@style/TextAppearance.Levi.AboutTitle" android:layout_marginStart="8dp" android:accessibilityHeading="true" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_github_repo" style="@style/Widget.Levi.AboutLink" android:text="@string/about_github_repo" app:icon="@drawable/ic_github" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_github_repo" style="@style/Widget.Levi.AboutLink" android:text="@string/fritz_about_repo" app:icon="@drawable/ic_github" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
                         <com.google.android.material.button.MaterialButton android:id="@+id/btn_github_org" style="@style/Widget.Levi.AboutLink" android:text="@string/about_github_org" app:icon="@drawable/ic_ui_group" />

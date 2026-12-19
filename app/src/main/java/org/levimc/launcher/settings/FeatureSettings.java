@@ -10,8 +10,8 @@ public class FeatureSettings {
     private boolean logcatOverlayEnabled = false;
     private boolean foregroundServiceEnabled = false;
     private boolean lowerTouchLatencyEnabled = false;
-    private Boolean crashUploadEnabled = true;
-    private boolean discordRichPresenceEnabled = true;
+    private Boolean crashUploadEnabled = false;
+    private boolean discordRichPresenceEnabled = false;
     /** Package mirror mode: "on" or "off"; null means auto (region detection). */
     private String pkgMirrorMode;
     /** Whether packages' hook scripts run; null means true. */
@@ -58,11 +58,11 @@ public class FeatureSettings {
     public boolean isLowerTouchLatencyEnabled() { return lowerTouchLatencyEnabled; }
     public void setLowerTouchLatencyEnabled(boolean enabled) { this.lowerTouchLatencyEnabled = enabled; autoSave(); }
 
-    public boolean isCrashUploadEnabled() { return crashUploadEnabled == null || crashUploadEnabled; }
-    public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }
+    public boolean isCrashUploadEnabled() { return false; }
+    public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = false; autoSave(); }
 
-    public boolean isDiscordRichPresenceEnabled() { return discordRichPresenceEnabled; }
-    public void setDiscordRichPresenceEnabled(boolean enabled) { this.discordRichPresenceEnabled = enabled; autoSave(); }
+    public boolean isDiscordRichPresenceEnabled() { return false; }
+    public void setDiscordRichPresenceEnabled(boolean enabled) { this.discordRichPresenceEnabled = false; autoSave(); }
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }

@@ -69,11 +69,6 @@
     <string name="common_signin_button_text">Sign in</string>
     <string name="common_signin_button_text_long">Sign in with Google</string>
     <string name="default_web_client_id">486187589451-co2s0u4grtdlj9640npdv5b8hv7cn7rr.apps.googleusercontent.com</string>
-    <string name="fcm_fallback_notification_channel_label">Miscellaneous</string>
-    <string name="firebase_database_url">https://minecraft-bedrock-57580.firebaseio.com</string>
-    <string name="gcm_defaultSenderId">486187589451</string>
-    <string name="google_app_id">1:486187589451:android:b2331110821fe2304bd2ce</string>
-    <string name="google_storage_bucket">minecraft-bedrock-57580.appspot.com</string>
     <string name="http_auth_dialog_cancel">Cancel</string>
     <string name="http_auth_dialog_login">Login</string>
     <string name="http_auth_dialog_password">Password</string>
